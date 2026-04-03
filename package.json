@@ -1,0 +1,24 @@
+{
+    "name": "MiBilleteraEsc",
+    "version": "1.0.0",
+    "main": "main.js",
+    "scripts": {
+        "start": "electron .",
+        "dist": "electron-builder"
+    },
+    "build": {
+        "appId": "com.mibilletera.desktop",
+        "productName": "MiBilleteraEsc",
+        "files": [
+        "**/*"
+        ],
+        "win": {
+            "target": "nsis",
+            "icon": "icono.ico"
+        }
+    },
+    "devDependencies": {
+        "electron": "^29.0.0",
+        "electron-builder": "^24.6.0"
+    }
+}

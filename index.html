@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Finanzas · Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Fonts & Libraries -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // Configuración de Tailwind para activar el modo oscuro por clase
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-neutral-50 dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 antialiased selection:bg-fuchsia-500/30" style="font-family:'Inter',sans-serif;">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 backdrop-blur bg-neutral-50/50 dark:bg-neutral-900/50 border-b border-neutral-200 dark:border-white/10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+      <div class="flex items-center gap-2">
+        <i data-lucide="pie-chart" class="w-6 h-6 text-fuchsia-500"></i>
+        <span class="text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">Finanzas</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" class="p-2 rounded-full text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-white/10 transition-colors">
+          <i data-lucide="sun" class="w-5 h-5 hidden" id="theme-icon-light"></i>
+          <i data-lucide="moon" class="w-5 h-5 hidden" id="theme-icon-dark"></i>
+        </button>
+        <button class="p-2 rounded-full text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-white/10 transition-colors">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+        </button>
+        <img src="https://source.unsplash.com/40x40/?face" alt="avatar" class="w-8 h-8 rounded-full object-cover">
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+    <!-- Top Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <article data-animate class="opacity-0 translate-y-4 bg-white dark:bg-neutral-800/30 border border-neutral-200/80 dark:border-white/10 rounded-xl p-6 flex flex-col gap-4 transition-all duration-300 hover:shadow-lg hover:border-fuchsia-500/30 dark:hover:border-fuchsia-500/40">
+        <div class="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
+          <h2 class="text-sm font-medium tracking-tight">Saldo Actual</h2>
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+        </div>
+        <p class="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100" id="saldo-actual">$ 0.00</p>
+      </article>
+      <article data-animate class="opacity-0 translate-y-4 bg-white dark:bg-neutral-800/30 border border-neutral-200/80 dark:border-white/10 rounded-xl p-6 flex flex-col gap-4 transition-all duration-300 hover:shadow-lg hover:border-amber-500/30 dark:hover:border-amber-500/40">
+        <div class="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
+          <h2 class="text-sm font-medium tracking-tight">Total a Pagar</h2>
+          <i data-lucide="credit-card" class="w-5 h-5"></i>
+        </div>
+        <p class="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100" id="total-a-pagar">$ 0.00</p>
+      </article>
+      <article data-animate class="opacity-0 translate-y-4 bg-white dark:bg-neutral-800/30 border border-neutral-200/80 dark:border-white/10 rounded-xl p-6 flex flex-col gap-4 transition-all duration-300 hover:shadow-lg hover:border-sky-500/30 dark:hover:border-sky-500/40">
+        <div class="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
+          <h2 class="text-sm font-medium tracking-tight">Próximo Pago</h2>
+          <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+        </div>
+        <p class="text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-100" id="proximo-pago">---</p>
+      </article>
+    </section>
+
+    <!-- Gestión de Ingresos -->
+    <section class="space-y-6">
+      <header class="flex items-center justify-between">
+        <h2 class="text-xl font-semibold tracking-tight flex items-center gap-2 text-neutral-900 dark:text-neutral-100">
+          <i data-lucide="trending-up" class="w-5 h-5"></i> Ingresos
+        </h2>
+        <button onclick="abrirModal('ingreso')" class="px-3 py-1.5 rounded-md bg-fuchsia-600 text-white text-sm font-medium hover:bg-fuchsia-500 transition flex items-center gap-1">
+          <i data-lucide="plus" class="w-4 h-4"></i> Añadir
+        </button>
+      </header>
+      <div class="overflow-x-auto bg-white dark:bg-neutral-800/30 border border-neutral-200/80 dark:border-white/10 rounded-xl">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="text-neutral-600 dark:text-neutral-400 border-b border-neutral-200 dark:border-white/10">
+              <th class="p-3 font-medium">Fecha</th>
+              <th class="p-3 font-medium">Fuente</th>
+              <th class="p-3 font-medium">Monto</th>
+              <th class="p-3 font-medium">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-ingresos" class="divide-y divide-neutral-200 dark:divide-white/10"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Gestión de Gastos -->
+    <section class="space-y-6">
+      <header class="flex items-center justify-between">
+        <h2 class="text-xl font-semibold tracking-tight flex items-center gap-2 text-neutral-900 dark:text-neutral-100">
+          <i data-lucide="trending-down" class="w-5 h-5"></i> Gastos
+        </h2>
+        <button onclick="abrirModal('gasto')" class="px-3 py-1.5 rounded-md bg-amber-500 text-white text-sm font-medium hover:bg-amber-400 transition flex items-center gap-1">
+          <i data-lucide="plus" class="w-4 h-4"></i> Añadir
+        </button>
+      </header>
+      <div class="overflow-x-auto bg-white dark:bg-neutral-800/30 border border-neutral-200/80 dark:border-white/10 rounded-xl">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="text-neutral-600 dark:text-neutral-400 border-b border-neutral-200 dark:border-white/10">
+              <th class="p-3 font-medium">Nombre</th>
+              <th class="p-3 font-medium">Monto</th>
+              <th class="p-3 font-medium">Vencimiento</th>
+              <th class="p-3 font-medium">Estado</th>
+              <th class="p-3 font-medium">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-gastos" class="divide-y divide-neutral-200 dark:divide-white/10"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Resumen Mensual -->
+    <section class="space-y-6">
+      <h2 class="text-xl font-semibold tracking-tight flex items-center gap-2 text-neutral-900 dark:text-neutral-100">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i> Resumen Mensual
+      </h2>
+      <div class="grid lg:grid-cols-2 gap-8">
+        <div class="flex flex-col gap-4">
+          <div class="bg-white dark:bg-neutral-800/30 border border-neutral-200/80 dark:border-white/10 rounded-xl p-4 flex items-center justify-between transition-colors">
+            <span>Total Ingresos</span>
+            <span class="font-semibold text-green-600 dark:text-green-400" id="resumen-ingresos">$ 0.00</span>
+          </div>
+          <div class="bg-white dark:bg-neutral-800/30 border border-neutral-200/80 dark:border-white/10 rounded-xl p-4 flex items-center justify-between transition-colors">
+            <span>Total Gastos</span>
+            <span class="font-semibold text-red-600 dark:text-red-500" id="resumen-gastos">$ 0.00</span>
+          </div>
+          <div class="bg-white dark:bg-neutral-800/30 border border-neutral-200/80 dark:border-white/10 rounded-xl p-4 flex items-center justify-between transition-colors">
+            <span>Balance</span>
+            <span class="font-semibold" id="resumen-balance">$ 0.00</span>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-neutral-800/30 border border-neutral-200/80 dark:border-white/10 rounded-xl p-4">
+          <div style="position:relative;height:300px;">
+            <canvas id="balanceChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Ingreso/Gasto -->
+  <div id="modal" class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 hidden">
+    <div class="bg-neutral-100 dark:bg-neutral-800 rounded-xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100" id="modal-title"></h3>
+        <button onclick="cerrarModal()" class="text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="modal-form" class="space-y-4">
+        <div>
+          <label class="block text-sm mb-1">Fecha</label>
+          <input type="date" name="fecha" class="w-full rounded-md bg-neutral-200 dark:bg-neutral-700 p-2 text-sm border border-neutral-300 dark:border-white/10 focus:ring-2 focus:ring-fuchsia-500 outline-none" required>
+        </div>
+        <div>
+          <label class="block text-sm mb-1" id="campo1-label"></label>
+          <input type="text" name="campo1" class="w-full rounded-md bg-neutral-200 dark:bg-neutral-700 p-2 text-sm border border-neutral-300 dark:border-white/10 focus:ring-2 focus:ring-fuchsia-500 outline-none" required>
+        </div>
+        <div>
+          <label class="block text-sm mb-1">Monto</label>
+          <input type="number" name="monto" step="0.01" class="w-full rounded-md bg-neutral-200 dark:bg-neutral-700 p-2 text-sm border border-neutral-300 dark:border-white/10 focus:ring-2 focus:ring-fuchsia-500 outline-none" required>
+        </div>
+        <button type="submit" class="w-full rounded-md bg-fuchsia-600 text-white hover:bg-fuchsia-500 transition py-2 text-sm font-medium">
+          Guardar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // --- DEFINICIONES ---
+    lucide.createIcons();
+    const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    let chart;
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modal-title');
+    const campo1Label = document.getElementById('campo1-label');
+    const form = document.getElementById('modal-form');
+    let tipoActual = 'ingreso';
+    let editIndex = -1;
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const lightIcon = document.getElementById('theme-icon-light');
+    const darkIcon = document.getElementById('theme-icon-dark');
+
+    // --- LÓGICA DE LA APLICACIÓN ---
+    function applyTheme(theme) {
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      lightIcon.classList.toggle('hidden', theme === 'dark');
+      darkIcon.classList.toggle('hidden', theme === 'light');
+      if (typeof renderDatos === 'function') renderDatos();
+    }
+
+    function generarGraficoBalance() {
+      const isDarkMode = document.documentElement.classList.contains('dark');
+      const gridColor = isDarkMode ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.05)';
+      const ticksColor = isDarkMode ? '#a1a1aa' : '#71717a';
+      const ingresos = JSON.parse(localStorage.getItem('ingresos')) || [];
+      const gastos = JSON.parse(localStorage.getItem('gastos')) || [];
+      const balanceMensual = Array(12).fill(0);
+      ingresos.forEach(reg => { balanceMensual[new Date(reg.fecha + 'T00:00').getMonth()] += reg.monto; });
+      gastos.forEach(reg => { balanceMensual[new Date(reg.fecha + 'T00:00').getMonth()] -= reg.monto; });
+      if (chart) chart.destroy();
+      chart = new Chart(document.getElementById('balanceChart').getContext('2d'), {
+        type: 'line',
+        data: { labels: meses, datasets: [{ label: 'Balance', data: balanceMensual, borderColor: '#d946ef', backgroundColor: 'rgba(217,70,239,0.1)', tension: 0.4, fill: true, pointRadius: 3 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'transparent' }, ticks: { color: ticksColor } }, y: { grid: { color: gridColor }, ticks: { color: ticksColor, callback: v => '$' + v } } } }
+      });
+    }
+
+    function abrirModal(tipo, index = -1) {
+      tipoActual = tipo;
+      editIndex = index;
+      modalTitle.textContent = `${index === -1 ? 'Nuevo' : 'Editar'} ${tipo === 'ingreso' ? 'Ingreso' : 'Gasto'}`;
+      campo1Label.textContent = tipo === 'ingreso' ? 'Fuente' : 'Nombre';
+      form.reset();
+      if (index !== -1) {
+        const lista = JSON.parse(localStorage.getItem(tipo === 'ingreso' ? 'ingresos' : 'gastos')) || [];
+        const registro = lista[index];
+        if (registro) {
+          form.fecha.value = registro.fecha;
+          form.campo1.value = registro.campo1;
+          form.monto.value = registro.monto;
+        }
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function cerrarModal() { modal.classList.add('hidden'); }
+
+    function renderDatos() {
+      const tablaIngresos = document.querySelector('#tabla-ingresos');
+      const tablaGastos = document.querySelector('#tabla-gastos');
+      tablaIngresos.innerHTML = '';
+      tablaGastos.innerHTML = '';
+      const ingresos = JSON.parse(localStorage.getItem('ingresos')) || [];
+      const gastos = JSON.parse(localStorage.getItem('gastos')) || [];
+      const hoy = new Date();
+      const mesActual = hoy.getMonth();
+      const añoActual = hoy.getFullYear();
+      let totalIngresos = 0, totalGastos = 0, totalPendiente = 0, proximoPago = null;
+
+      ingresos.forEach((reg, i) => {
+        if (new Date(reg.fecha + 'T00:00').getMonth() === mesActual) totalIngresos += reg.monto;
+        tablaIngresos.insertAdjacentHTML('beforeend', `
+          <tr class="hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors">
+            <td class="p-3">${reg.fecha}</td>
+            <td class="p-3">${reg.campo1}</td>
+            <td class="p-3">$${reg.monto.toFixed(2)}</td>
+            <td class="p-3 flex gap-3">
+              <button onclick="editarIngreso(${i})" title="Editar" class="text-blue-500 hover:text-blue-400">✎</button>
+              <button onclick="eliminarIngreso(${i})" title="Eliminar" class="text-red-500 hover:text-red-400">🗑️</button>
+            </td>
+          </tr>`);
+      });
+
+      gastos.forEach((reg, i) => {
+        const fechaGasto = new Date(reg.fecha + 'T00:00');
+        if (fechaGasto.getMonth() === mesActual) {
+          totalGastos += reg.monto;
+          if (reg.estado !== 'Pagado') {
+            totalPendiente += reg.monto;
+            if (!proximoPago || fechaGasto < new Date(proximoPago.fecha)) proximoPago = { ...reg };
+          }
+        }
+        tablaGastos.insertAdjacentHTML('beforeend', `
+          <tr class="hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors">
+            <td class="p-3">${reg.campo1}</td>
+            <td class="p-3">$${reg.monto.toFixed(2)}</td>
+            <td class="p-3">${reg.fecha}</td>
+            <td class="p-3"><span class="px-2 py-1 rounded-full text-xs font-medium bg-${reg.estado === 'Pagado' ? 'green' : 'amber'}-100 dark:bg-${reg.estado === 'Pagado' ? 'green' : 'amber'}-500/20 text-${reg.estado === 'Pagado' ? 'green' : 'amber'}-700 dark:text-${reg.estado === 'Pagado' ? 'green' : 'amber'}-300">${reg.estado}</span></td>
+            <td class="p-3 flex gap-3">
+              <button onclick="marcarPagado(${i})" title="Marcar Pagado" class="text-green-500 hover:text-green-400">✓</button>
+              <button onclick="editarGasto(${i})" title="Editar" class="text-blue-500 hover:text-blue-400">✎</button>
+              <button onclick="eliminarGasto(${i})" title="Eliminar" class="text-red-500 hover:text-red-400">🗑️</button>
+            </td>
+          </tr>`);
+      });
+
+      const saldo = totalIngresos - totalGastos;
+      document.getElementById('saldo-actual').textContent = `$${saldo.toFixed(2)}`;
+      document.getElementById('total-a-pagar').textContent = `$${totalPendiente.toFixed(2)}`;
+      document.getElementById('proximo-pago').textContent = proximoPago ? `${proximoPago.campo1} · ${proximoPago.fecha}` : '---';
+      document.getElementById('resumen-ingresos').textContent = `$${totalIngresos.toFixed(2)}`;
+      document.getElementById('resumen-gastos').textContent = `$${totalGastos.toFixed(2)}`;
+      const balanceEl = document.getElementById('resumen-balance');
+      balanceEl.textContent = `$${saldo.toFixed(2)}`;
+      balanceEl.classList.toggle('text-green-600', saldo >= 0);
+      balanceEl.classList.toggle('dark:text-green-400', saldo >= 0);
+      balanceEl.classList.toggle('text-red-600', saldo < 0);
+      balanceEl.classList.toggle('dark:text-red-500', saldo < 0);
+      generarGraficoBalance();
+    }
+
+    function marcarPagado(index) {
+      const gastos = JSON.parse(localStorage.getItem('gastos')) || [];
+      if(gastos[index]) {
+        gastos[index].estado = 'Pagado';
+        localStorage.setItem('gastos', JSON.stringify(gastos));
+        renderDatos();
+      }
+    }
+
+    function editarGasto(index) { abrirModal('gasto', index); }
+    function editarIngreso(index) { abrirModal('ingreso', index); }
+
+    function eliminarRegistro(tipo, index) {
+      const clave = `${tipo}s`;
+      const lista = JSON.parse(localStorage.getItem(clave)) || [];
+      lista.splice(index, 1);
+      localStorage.setItem(clave, JSON.stringify(lista));
+      renderDatos();
+    }
+    function eliminarIngreso(index) { eliminarRegistro('ingreso', index); }
+    function eliminarGasto(index) { eliminarRegistro('gasto', index); }
+
+    // --- EVENT LISTENERS E INICIALIZACIÓN ---
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const clave = `${tipoActual}s`;
+      const lista = JSON.parse(localStorage.getItem(clave)) || [];
+      const registro = {
+        fecha: form.fecha.value,
+        campo1: form.campo1.value,
+        monto: parseFloat(form.monto.value),
+      };
+      if (editIndex === -1) {
+        if (tipoActual === 'gasto') registro.estado = 'Pendiente';
+        lista.push(registro);
+      } else {
+        if (tipoActual === 'gasto') registro.estado = lista[editIndex].estado;
+        lista[editIndex] = registro;
+      }
+      localStorage.setItem(clave, JSON.stringify(lista));
+      cerrarModal();
+      renderDatos();
+    });
+
+    themeToggleBtn.addEventListener('click', () => {
+      const newTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      localStorage.setItem('theme', newTheme);
+      applyTheme(newTheme);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('[data-animate]').forEach((el, i) => {
+        setTimeout(() => { el.classList.remove('opacity-0', 'translate-y-4'); }, 100 + i * 90);
+      });
+      const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      applyTheme(savedTheme);
+    });
+  </script>
+</body>
+</html>
